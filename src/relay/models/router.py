@@ -5,6 +5,23 @@ from __future__ import annotations
 from enum import Enum
 
 
+class CallType(str, Enum):
+    """Which agent phase is making a model call.
+
+    Passed as ``call_type=`` to every ``ModelClient.complete`` call so that
+    routing clients can select the appropriate model tier without inspecting
+    prompt text.
+
+    PLAN    — producing the numbered step list; needs frontier reasoning.
+    ACT     — picking and invoking a tool; tries cheap first, escalates.
+    REPLAN  — revising a failed step description; cheap tier is sufficient.
+    """
+
+    PLAN = "plan"
+    ACT = "act"
+    REPLAN = "replan"
+
+
 class TaskType(str, Enum):
     # Mechanical / trivial — route to local self-hosted model
     TRIVIAL_EDIT = "trivial_edit"

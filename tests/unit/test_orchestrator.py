@@ -1,21 +1,24 @@
-"""Unit tests for the orchestrator state machine."""
+"""Smoke tests for Agent + TaskState basics.
 
-import pytest
+Full loop behaviour is covered in test_agent_loop.py.
+These tests just guard against obvious construction/import regressions.
+"""
 
-from relay.orchestrator.agent import Agent
+from pathlib import Path
+
 from relay.orchestrator.states import AgentState
 from relay.orchestrator.types import TaskState
 
 
-@pytest.mark.asyncio
-async def test_agent_transitions_to_done(tmp_path):
-    agent = Agent()
-    state = TaskState(task="test task", repo=tmp_path, session_id="test-001")
-    await agent.run(state)
-    assert state.agent_state == AgentState.DONE
-
-
-def test_initial_state():
-    from pathlib import Path
+def test_initial_agent_state():
     state = TaskState(task="foo", repo=Path("."), session_id="s1")
     assert state.agent_state == AgentState.INTAKE
+
+
+def test_task_state_defaults():
+    state = TaskState(task="foo", repo=Path("."), session_id="s1")
+    assert state.steps == []
+    assert state.current_step == 0
+    assert state.total_cost_usd == 0.0
+    assert state.summary is None
+    assert state.error is None
